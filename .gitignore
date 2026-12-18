@@ -67,5 +67,9 @@ vcpkg_installed/
 Testing/
 .cache/
 
-.vscode/
+.pio/
+#.vscode/c_cpp_properties.json
+#.vscode/launch.json
+#.vscode/settings.json
 dependencies.lock
+managed_components/
