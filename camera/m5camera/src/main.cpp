@@ -13,8 +13,6 @@
 
 uint8_t receiverMAC[] = RECEIVER_MACADDRESS;
 
-const int interval_msec = CAMERA_INTERVAL;
-
 void onSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
 }
@@ -139,6 +137,6 @@ void loop()
     }
     esp_camera_fb_return(fb);
   }
-  delay(interval_msec);
+  delay(CAMERA_INTERVAL);
   Serial.print(".");
 }
