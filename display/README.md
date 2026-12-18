@@ -1,7 +1,7 @@
 # EspCamTransmitter
-Video Transmitter using ESP-Now
+Video Transmitter using ESP-NOW
 
-ESP32のESP Nowを使ってカメラ画像を別のESP32機に転送するプログラムです。
+ESP32のESP-NOWを使ってカメラ画像を別のESP32機に転送するプログラムです。
 
 # display
 ディスプレイ（受信側）の実装例です。

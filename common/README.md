@@ -1,2 +1,2 @@
 # EspCamTransmitter
-Video Transmitter using ESP-Now
+Video Transmitter using ESP-NOW
