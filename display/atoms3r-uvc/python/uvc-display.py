@@ -5,37 +5,32 @@ import cv2
 class VideoApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Video Viewer")
-
-        # カメラを開く
+        self.root.title("EspCamTransmitter Display")
+        self.root.geometry("800x500")
         self.cap = cv2.VideoCapture(0)
-
-        # Canvas
-        self.canvas = tk.Canvas(
-            root,
-            width=160,
-            height=120,
-            bg="black"
-        )
-        self.canvas.pack()
-
-        # Canvas上の画像オブジェクト
-        self.image_id = self.canvas.create_image(
-            0, 0, anchor=tk.NW
-        )
-
-        # 閉じるボタン
-        self.button = tk.Button(
-            root,
-            text="閉じる",
-            command=self.close
-        )
-        self.button.pack()
-
+        self.create_widgets()
         self.running = True
         self.update_frame()
 
-        self.root.protocol("WM_DELETE_WINDOW", self.close)
+    def create_widgets(self):
+        top = tk.Frame(self.root)
+        top.pack(fill="x", padx=5, pady=5)
+        tk.Button(top, text="Close", command=self.on_close).pack(side="left", padx=5)
+
+        self.canvas = tk.Canvas(
+            root,
+            width=800,
+            height=400,
+            bg="white"
+        )
+        image = Image.new("RGB",(800, 600),"white")
+        self.tk_image = ImageTk.PhotoImage(image)
+        self.image_id = self.canvas.create_image(
+            0,
+            0,
+            anchor="nw",
+            image=self.tk_image)
+        self.canvas.pack(fill="both", expand=True)
 
     def update_frame(self):
         if not self.running:
@@ -44,32 +39,37 @@ class VideoApp:
         ret, frame = self.cap.read()
 
         if ret:
-            # BGR -> RGB
             frame = cv2.cvtColor(
                 frame, cv2.COLOR_BGR2RGB
             )
-
-            # PIL Image
             image = Image.fromarray(frame)
 
-            # Tkinter Image
-            self.photo = ImageTk.PhotoImage(image)
+            canvas_w = 800 #self.canvas.winfo_width()
+            canvas_h = 600 #self.canvas.winfo_height()
+            img_w = image.width
+            img_h = image.height
+            print(canvas_w, canvas_h, img_w, img_h)
+            scale = min(canvas_w / img_w, canvas_h / img_h)
+            new_w = int(img_w * scale)
+            new_h = int(img_h * scale)
+            enlarged = image.resize((new_w, new_h), Image.Resampling.LANCZOS)
 
-            # Canvas画像を更新
+            self.tk_image = ImageTk.PhotoImage(enlarged)
             self.canvas.itemconfig(
                 self.image_id,
-                image=self.photo
+                image=self.tk_image
             )
-
-        # 約30fpsで更新
         self.root.after(33, self.update_frame)
 
-    def close(self):
+    def on_close(self):
         self.running = False
         self.cap.release()
         self.root.destroy()
 
+if __name__ == "__main__":
+    root = tk.Tk()
 
-root = tk.Tk()
-app = VideoApp(root)
-root.mainloop()
+    app = VideoApp(root)
+
+    root.protocol("WM_DELETE_WINDOW", app.on_close)
+    root.mainloop()
