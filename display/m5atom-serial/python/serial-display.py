@@ -11,7 +11,7 @@ from serial.tools import list_ports
 class SerialMonitorApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("EspCamTransmitter Display")
+        self.root.title("EspCamTransmitter Serial Display")
         self.root.geometry("800x500")
         self.serial_port = None
         self.running = False

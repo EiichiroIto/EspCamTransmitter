@@ -5,7 +5,7 @@ import cv2
 class VideoApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("EspCamTransmitter Display")
+        self.root.title("EspCamTransmitter UVC Display")
         self.root.geometry("800x500")
         self.cap = cv2.VideoCapture(0)
         self.create_widgets()
