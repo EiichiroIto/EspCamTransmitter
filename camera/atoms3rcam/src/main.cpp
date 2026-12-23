@@ -64,6 +64,7 @@ void setup()
   M5.begin();
   Serial.begin(115200);
   delay(3000);
+  Serial.println("EspCamTransmitter Camera: AtomS3RCam");
   Serial.println("Initializing...");
 
   init_camera();

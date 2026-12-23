@@ -7,6 +7,7 @@ import base64
 import io
 from PIL import Image, ImageTk
 from serial.tools import list_ports
+import queue
 
 class SerialMonitorApp:
     def __init__(self, root):
@@ -15,6 +16,8 @@ class SerialMonitorApp:
         self.root.geometry("800x500")
         self.serial_port = None
         self.running = False
+        self.image_queue = queue.Queue(maxsize=2)
+        self.root.after(33, self.refresh_image)
         self.create_widgets()
 
     def create_widgets(self):
@@ -111,10 +114,26 @@ class SerialMonitorApp:
             try:
                 if self.serial_port.in_waiting:
                     data = self.serial_port.readline()
-                    self.decode_image(data)
+                    if self.image_queue.full():
+                        self.image_queue.get_nowait()
+                    self.image_queue.put_nowait(data)
             except Exception as e:
                 print(e)
             time.sleep(0.01)
+
+    def refresh_image(self):
+        latest = None
+        try:
+            while True:
+                latest = self.image_queue.get_nowait()
+        except queue.Empty:
+            pass
+        if latest is not None:
+            try:
+                self.decode_image(latest)
+            except Exception as e:
+                print(e)
+        self.root.after(33, self.refresh_image)
 
     def on_close(self):
         self.stop_monitor()
