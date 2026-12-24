@@ -10,8 +10,17 @@
 //#define CONFIG_M5_CAMERA_F_BOARD 1
 #include "cam_config.h"
 #include "../../../common/camera_config.h"
+#include "settings.h"
 
-uint8_t receiverMAC[] = RECEIVER_MACADDRESS;
+uint8_t receiverMAC[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+char MacAddress[SETTING_LENGTH] = "xx:xx:xx:xx:xx:xx";
+
+int NumSettings = 1;
+Settings AppSettings[] = {
+  {"mac", MacAddress, "Receiver MAC Address", true},
+};
+
+extern bool macStringToArray(const char* str, uint8_t mac[6]);
 
 void onSent(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
@@ -65,7 +74,21 @@ void setup()
 {
   M5.begin();
   Serial.begin(115200);
+  delay(1000);
+  Serial.println("EspCamTransmitter Camera: M5Camera");
+  Serial.println("Press S to enter settings.");
   delay(3000);
+
+  init_settings();
+  if (!macStringToArray(MacAddress, receiverMAC)) {
+    Serial.print("Invalid MAC Address: ");
+    Serial.println(MacAddress);
+    while (1)
+      ;
+  }
+  Serial.print("Receiver MAC Address: ");
+  Serial.printf("%2X:%2X:%2X:%2X:%2X:%2X\r\n", receiverMAC[0], receiverMAC[1], receiverMAC[2], receiverMAC[3], receiverMAC[4], receiverMAC[5]);
+
   Serial.println("Initializing...");
 
   init_camera();
@@ -139,4 +162,34 @@ void loop()
   }
   delay(CAMERA_INTERVAL);
   Serial.print(".");
+}
+
+int hexToNibble(char c)
+{
+  if (c >= '0' && c <= '9') {
+    return c - '0';
+  }
+  if (c >= 'A' && c <= 'F') {
+    return c - 'A' + 10;
+  }
+  if (c >= 'a' && c <= 'f') {
+    return c - 'a' + 10;
+  }
+  return -1;
+}
+
+bool macStringToArray(const char* str, uint8_t mac[6])
+{
+  for (int i = 0; i < 6; i++) {
+    int hi = hexToNibble(str[i * 3]);
+    int lo = hexToNibble(str[i * 3 + 1]);
+    if (hi < 0 || lo < 0) {
+      return false;
+    }
+    mac[i] = (hi << 4) | lo;
+    if (i < 5 && str[i * 3 + 2] != ':') {
+      return false;
+    }
+  }
+  return true;
 }
