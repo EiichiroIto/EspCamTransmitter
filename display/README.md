@@ -6,6 +6,11 @@ ESP32のESP-NOWを使ってカメラ画像を別のESP32機に転送するプロ
 # display
 ディスプレイ（受信側）の実装例です。
 
+## atoms3r-lcd
+AtomS3R によるLCD表示の実装例です。
+
+platform.ini を修正すれば他のM5Stackでも動作させることができるはずです。
+
 ## atoms3r-uvc
 AtomS3R によるUVC表示の実装例です。外部ビデオデバイスとして認識されます。
 なお、ESP-IDFで作成されています。
